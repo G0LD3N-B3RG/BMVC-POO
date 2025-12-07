@@ -1,4 +1,4 @@
-// app/static/js/portal.js (COM CORREÇÃO DE MENSAGENS)
+// app/static/js/portal.js
 document.addEventListener('DOMContentLoaded', function() {
     console.log('🚀 Portal carregado - Inicializando...');
     

@@ -1,4 +1,4 @@
-<!-- app/views/html/portal.tpl (COM VISUALIZAÇÃO DE SENHA) -->
+<!-- app/views/html/portal.tpl -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>

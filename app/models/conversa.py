@@ -1,4 +1,4 @@
-# app/models/conversa.py - VERSÃO CORRIGIDA
+# app/models/conversa.py
 from app.models.database import Database
 from datetime import datetime
 
@@ -19,9 +19,9 @@ class Conversa:
         db = Database()
         with db.get_cursor() as cur:
             try:
-                print(f"👥 [GRUPO] Iniciando criação do grupo: '{nome}'")
-                print(f"👤 [GRUPO] Criado por: {criado_por_id}")
-                print(f"👥 [GRUPO] Participantes recebidos: {participantes_ids}")
+                print(f" [GRUPO] Iniciando criação do grupo: '{nome}'")
+                print(f" [GRUPO] Criado por: {criado_por_id}")
+                print(f" [GRUPO] Participantes recebidos: {participantes_ids}")
                 
                 # CRIAR A CONVERSA
                 cur.execute('''
@@ -32,15 +32,15 @@ class Conversa:
                 
                 result = cur.fetchone()
                 if not result:
-                    print("❌ [GRUPO] Falha ao criar conversa no banco")
+                    print(" [GRUPO] Falha ao criar conversa no banco")
                     return None
                     
                 conversa_id = result['id']
-                print(f"✅ [GRUPO] Conversa criada: ID={conversa_id}")
+                print(f" [GRUPO] Conversa criada: ID={conversa_id}")
                 
                 # ADICIONAR TODOS OS PARTICIPANTES (INCLUINDO O CRIADOR)
                 todos_participantes = [criado_por_id] + participantes_ids
-                print(f"👥 [GRUPO] Adicionando {len(todos_participantes)} participantes: {todos_participantes}")
+                print(f" [GRUPO] Adicionando {len(todos_participantes)} participantes: {todos_participantes}")
                 
                 participantes_adicionados = 0
                 for usuario_id in todos_participantes:
@@ -59,14 +59,14 @@ class Conversa:
                             
                             if cur.fetchone():
                                 participantes_adicionados += 1
-                                print(f"  ✅ [GRUPO] Participante {usuario_id} adicionado com sucesso")
+                                print(f"   [GRUPO] Participante {usuario_id} adicionado com sucesso")
                             else:
-                                print(f"  ⚠️ [GRUPO] Participante {usuario_id} já estava no grupo")
+                                print(f"   [GRUPO] Participante {usuario_id} já estava no grupo")
                         else:
-                            print(f"  ❌ [GRUPO] Usuário ID {usuario_id} não existe!")
+                            print(f"   [GRUPO] Usuário ID {usuario_id} não existe!")
                             
                     except Exception as e:
-                        print(f"  💥 [GRUPO] Erro ao adicionar participante {usuario_id}: {e}")
+                        print(f"   [GRUPO] Erro ao adicionar participante {usuario_id}: {e}")
                 
                 # VERIFICAR SE OS PARTICIPANTES FORAM REALMENTE ADICIONADOS
                 cur.execute('''
@@ -76,7 +76,7 @@ class Conversa:
                 ''', (conversa_id,))
                 
                 verificacao = cur.fetchone()
-                print(f"✅ [GRUPO] VERIFICAÇÃO: {verificacao['total']} participantes no grupo: {verificacao['ids']}")
+                print(f" [GRUPO] VERIFICAÇÃO: {verificacao['total']} participantes no grupo: {verificacao['ids']}")
                 
                 # RETORNAR CONVERSA COMPLETA
                 conversa = cls(
@@ -87,11 +87,11 @@ class Conversa:
                     result['criado_em']
                 )
                 
-                print(f"🎉 [GRUPO] Grupo '{nome}' criado com sucesso! ID: {conversa_id}, {participantes_adicionados} participantes")
+                print(f" [GRUPO] Grupo '{nome}' criado com sucesso! ID: {conversa_id}, {participantes_adicionados} participantes")
                 return conversa
                 
             except Exception as e:
-                print(f"❌ [GRUPO] Erro crítico ao criar grupo: {e}")
+                print(f" [GRUPO] Erro crítico ao criar grupo: {e}")
                 import traceback
                 traceback.print_exc()
                 return None
@@ -102,7 +102,7 @@ class Conversa:
         db = Database()
         with db.get_cursor() as cur:
             try:
-                print(f"🗑️ [MODELO] Iniciando exclusão do grupo {conversa_id} pelo usuário {usuario_id}")
+                print(f" [MODELO] Iniciando exclusão do grupo {conversa_id} pelo usuário {usuario_id}")
                 
                 # Verificar se o grupo existe e se o usuário é o criador
                 cur.execute('''
@@ -113,45 +113,45 @@ class Conversa:
                 
                 grupo = cur.fetchone()
                 if not grupo:
-                    print(f"❌ [MODELO] Grupo não encontrado ou usuário não é o criador")
+                    print(f" [MODELO] Grupo não encontrado ou usuário não é o criador")
                     return False
 
-                print(f"✅ [MODELO] Grupo encontrado: {grupo['nome']} (Tipo: {grupo['tipo']})")
+                print(f" [MODELO] Grupo encontrado: {grupo['nome']} (Tipo: {grupo['tipo']})")
 
                 # Contar quantas mensagens serão excluídas (apenas para log)
                 cur.execute('SELECT COUNT(*) as total FROM mensagens WHERE conversa_id = %s', (conversa_id,))
                 total_mensagens = cur.fetchone()['total']
-                print(f"📊 [MODELO] Total de mensagens no grupo: {total_mensagens}")
+                print(f" [MODELO] Total de mensagens no grupo: {total_mensagens}")
 
                 # Contar quantos participantes serão removidos (apenas para log)
                 cur.execute('SELECT COUNT(*) as total FROM participantes_conversa WHERE conversa_id = %s', (conversa_id,))
                 total_participantes = cur.fetchone()['total']
-                print(f"📊 [MODELO] Total de participantes no grupo: {total_participantes}")
+                print(f" [MODELO] Total de participantes no grupo: {total_participantes}")
 
                 # Excluir todas as mensagens do grupo
                 cur.execute('DELETE FROM mensagens WHERE conversa_id = %s', (conversa_id,))
                 mensagens_excluidas = cur.rowcount
-                print(f"✅ [MODELO] Mensagens excluídas: {mensagens_excluidas}")
+                print(f" [MODELO] Mensagens excluídas: {mensagens_excluidas}")
 
                 # Excluir todos os participantes do grupo
                 cur.execute('DELETE FROM participantes_conversa WHERE conversa_id = %s', (conversa_id,))
                 participantes_excluidos = cur.rowcount
-                print(f"✅ [MODELO] Participantes removidos: {participantes_excluidos}")
+                print(f" [MODELO] Participantes removidos: {participantes_excluidos}")
 
                 # Excluir o grupo
                 cur.execute('DELETE FROM conversas WHERE id = %s', (conversa_id,))
                 grupo_excluido = cur.rowcount
                 
                 if grupo_excluido == 1:
-                    print(f"🎉 [MODELO] Grupo {conversa_id} excluído com sucesso!")
-                    print(f"📋 [MODELO] Resumo: {mensagens_excluidas} mensagens e {participantes_excluidos} participantes removidos")
+                    print(f" [MODELO] Grupo {conversa_id} excluído com sucesso!")
+                    print(f" [MODELO] Resumo: {mensagens_excluidas} mensagens e {participantes_excluidos} participantes removidos")
                     return True
                 else:
-                    print(f"❌ [MODELO] Falha ao excluir grupo")
+                    print(f" [MODELO] Falha ao excluir grupo")
                     return False
 
             except Exception as e:
-                print(f"💥 [MODELO] Erro ao excluir grupo: {e}")
+                print(f" [MODELO] Erro ao excluir grupo: {e}")
                 raise
     
     @classmethod
@@ -169,7 +169,7 @@ class Conversa:
                 
                 return cur.fetchone() is not None
             except Exception as e:
-                print(f"❌ [GRUPO] Erro ao adicionar participante {usuario_id}: {e}")
+                print(f" [GRUPO] Erro ao adicionar participante {usuario_id}: {e}")
                 return False
 
     @classmethod
@@ -265,11 +265,11 @@ class Conversa:
                 ''', (usuario_id,))
                 
                 rows = cur.fetchall()
-                print(f"✅ [CONVERSA] Encontradas {len(rows)} conversas no banco para usuário {usuario_id}")
+                print(f" [CONVERSA] Encontradas {len(rows)} conversas no banco para usuário {usuario_id}")
                 
                 conversas = []
                 for row in rows:
-                    print(f"📋 [CONVERSA] Conversa: ID={row['id']}, Nome='{row['nome']}', ÚltimaMsg='{row['ultima_mensagem']}'")
+                    print(f" [CONVERSA] Conversa: ID={row['id']}, Nome='{row['nome']}', ÚltimaMsg='{row['ultima_mensagem']}'")
                     
                     conversa = cls(
                         row['id'], 
@@ -285,7 +285,7 @@ class Conversa:
                 return conversas
                 
             except Exception as e:
-                print(f"❌ [CONVERSA] Erro ao buscar conversas: {e}")
+                print(f" [CONVERSA] Erro ao buscar conversas: {e}")
                 import traceback
                 traceback.print_exc()
                 return []
@@ -301,9 +301,9 @@ class Conversa:
                     WHERE id = %s
                 ''', (mensagem_conteudo, self.id))
                 
-                print(f"✅ [CONVERSA] Última mensagem atualizada: '{mensagem_conteudo}' para conversa {self.id}")
+                print(f" [CONVERSA] Última mensagem atualizada: '{mensagem_conteudo}' para conversa {self.id}")
             except Exception as e:
-                print(f"❌ [CONVERSA] Erro ao atualizar última mensagem: {e}")
+                print(f" [CONVERSA] Erro ao atualizar última mensagem: {e}")
 
     def obter_participantes(self):
         """Retorna todos os participantes da conversa"""

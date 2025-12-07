@@ -7,7 +7,7 @@ app = Bottle()
 ctl = Application()
 
 #-----------------------------------------------------------------------------
-# ROTAS PÚBLICAS (Não requerem autenticação)
+# ROTAS PÚBLICAS (Não requerem autenticação)ATENÇÃO FINAL!
 #-----------------------------------------------------------------------------
 
 @app.route('/static/<filepath:path>')

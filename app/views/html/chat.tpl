@@ -1,4 +1,4 @@
-<!-- app/views/html/chat.tpl (MODIFICADO - SEM LOGIN) -->
+<!-- app/views/html/chat.tpl -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>

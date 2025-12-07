@@ -381,7 +381,7 @@ class IntegratedChat {
         
         this.input.value = '';
 
-        // DETERMINAR CONVERSA_ID - VERSÃO CORRIGIDA
+        // DETERMINAR CONVERSA_ID
         let conversaId = null;
         
         console.log('🔍 [SEND] Analisando currentChat:', {

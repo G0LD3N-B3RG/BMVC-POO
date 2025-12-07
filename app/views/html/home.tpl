@@ -1,4 +1,4 @@
-<!-- app/views/html/home.tpl (MODIFICADO - COM CHAT INTEGRADO) -->
+<!-- app/views/html/home.tpl -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>

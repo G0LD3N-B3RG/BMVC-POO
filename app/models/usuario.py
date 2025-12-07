@@ -91,7 +91,7 @@ class Usuario:
 
     @staticmethod
     def _hash_password(password):
-        # BCRYPT - MUITO MAIS SEGURO!
+        # BCRYPT
         salt = bcrypt.gensalt()
         return bcrypt.hashpw(password.encode('utf-8'), salt).decode('utf-8')
 
@@ -107,7 +107,7 @@ class Usuario:
         db = Database()
         with db.get_cursor() as cur:
             cur.execute('''
-                UPDATE usuarios 
+                UPDATE usuarios     
                 SET is_online = %s, last_seen = CURRENT_TIMESTAMP
                 WHERE id = %s
             ''', (is_online, self.id))

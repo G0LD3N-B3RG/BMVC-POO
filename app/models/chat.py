@@ -1,4 +1,4 @@
-# app/models/chat.py - VERSÃO CORRIGIDA
+# app/models/chat.py
 from datetime import datetime, timezone
 import os
 import base64
@@ -31,7 +31,7 @@ class Chat:
                 'conversa_id': conversa_id
             }
             
-            print(f"📦 [CHAT] Dados da mensagem: {message_data}")
+            print(f" [CHAT] Dados da mensagem: {message_data}")
             
             # Adicionar parâmetros específicos por tipo
             if tipo == 'imagem':
@@ -53,14 +53,14 @@ class Chat:
             mensagem = Mensagem.criar(conteudo, usuario_id, tipo, **message_data)
             
             if mensagem:
-                print(f"✅ [CHAT] Mensagem criada: ID {mensagem.id}, Conversa: {mensagem.conversa_id}")
+                print(f" [CHAT] Mensagem criada: ID {mensagem.id}, Conversa: {mensagem.conversa_id}")
                 return mensagem
             else:
-                print("❌ [CHAT] Falha ao criar mensagem")
+                print(" [CHAT] Falha ao criar mensagem")
                 return None
                 
         except Exception as e:
-            print(f"💥 [CHAT] Erro em adicionar_mensagem: {e}")
+            print(f" [CHAT] Erro em adicionar_mensagem: {e}")
             import traceback
             traceback.print_exc()
             return None
@@ -71,7 +71,7 @@ class Chat:
             if not chat_id or not chat_type:
                 return None
                 
-            print(f"🔍 Buscando conversa_id: chat_id={chat_id}, chat_type={chat_type}, usuario_id={usuario_id}")
+            print(f" Buscando conversa_id: chat_id={chat_id}, chat_type={chat_type}, usuario_id={usuario_id}")
             
             if chat_type == 'private':
                 # Para chats privados: private-user1-user2
@@ -95,12 +95,12 @@ class Chat:
                     try:
                         return int(chat_id)
                     except ValueError:
-                        print(f"⚠️ chat_id não é um ID válido: {chat_id}")
+                        print(f" chat_id não é um ID válido: {chat_id}")
                         return None
             
             return None
         except Exception as e:
-            print(f"❌ Erro ao obter conversa_id: {e}")
+            print(f" Erro ao obter conversa_id: {e}")
             return None
 
     def _processar_imagem_upload(self, usuario_id, image_data, conteudo):
@@ -121,7 +121,7 @@ class Chat:
             return filename
             
         except Exception as e:
-            print(f"❌ Erro ao processar imagem: {e}")
+            print(f" Erro ao processar imagem: {e}")
             raise
 
     def _processar_audio_upload(self, usuario_id, audio_data):
@@ -141,7 +141,7 @@ class Chat:
             return filename
             
         except Exception as e:
-            print(f"❌ Erro ao processar áudio: {e}")
+            print(f" Erro ao processar áudio: {e}")
             raise
 
     def _get_image_extension(self, conteudo):

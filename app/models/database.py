@@ -1,4 +1,4 @@
-# app/models/database.py - VERSÃO COMPLETA E CORRIGIDA
+# app/models/database.py
 import psycopg2
 import psycopg2.extras
 from contextlib import contextmanager
@@ -46,7 +46,7 @@ class Database:
 
     def init_db(self):
         """Inicialização completa do banco de dados"""
-        print("🔄 Criando tabelas...")
+        print(" Criando tabelas...")
         
         try:
             with self.get_cursor() as cur:
@@ -62,7 +62,7 @@ class Database:
                         last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                 ''')
-                print("✅ Tabela 'usuarios' criada/verificada")
+                print(" Tabela 'usuarios' criada/verificada")
                 
                 # TABELA SESSOES (depende de usuarios)
                 cur.execute('''
@@ -74,7 +74,7 @@ class Database:
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                 ''')
-                print("✅ Tabela 'sessoes' criada/verificada")
+                print(" Tabela 'sessoes' criada/verificada")
                 
                 # TABELA CONVERSAS (depende de usuarios)
                 cur.execute('''
@@ -88,7 +88,7 @@ class Database:
                         ultima_mensagem_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                 ''')
-                print("✅ Tabela 'conversas' criada/verificada")
+                print(" Tabela 'conversas' criada/verificada")
                 
                 # TABELA PARTICIPANTES_CONVERSA (depende de conversas e usuarios)
                 cur.execute('''
@@ -101,7 +101,7 @@ class Database:
                         UNIQUE(conversa_id, usuario_id)
                     )
                 ''')
-                print("✅ Tabela 'participantes_conversa' criada/verificada")
+                print(" Tabela 'participantes_conversa' criada/verificada")
                 
                 # TABELA MENSAGENS (depende de usuarios e conversas)
                 cur.execute('''
@@ -119,7 +119,7 @@ class Database:
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                 ''')
-                print("✅ Tabela 'mensagens' criada/verificada")
+                print(" Tabela 'mensagens' criada/verificada")
                 
                 # TABELA PEDIDOS_AMIZADE (depende de usuarios)
                 cur.execute('''
@@ -132,7 +132,7 @@ class Database:
                         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                     )
                 ''')
-                print("✅ Tabela 'pedidos_amizade' criada/verificada")
+                print(" Tabela 'pedidos_amizade' criada/verificada")
                 
                 # TABELA AMIZADES (depende de usuarios)
                 cur.execute('''
@@ -144,7 +144,7 @@ class Database:
                         UNIQUE(usuario_id1, usuario_id2)
                     )
                 ''')
-                print("✅ Tabela 'amizades' criada/verificada")
+                print(" Tabela 'amizades' criada/verificada")
                 
                 # ADICIONAR COLUNAS FALTANTES SE NECESSÁRIO
                 try:
@@ -153,9 +153,9 @@ class Database:
                         ALTER TABLE mensagens 
                         ADD COLUMN IF NOT EXISTS conversa_id INTEGER REFERENCES conversas(id) ON DELETE SET NULL
                     ''')
-                    print("✅ Coluna 'conversa_id' em mensagens verificada")
+                    print(" Coluna 'conversa_id' em mensagens verificada")
                 except Exception as e:
-                    print(f"⚠️ Aviso na coluna conversa_id: {e}")
+                    print(f" Aviso na coluna conversa_id: {e}")
                 
                 try:
                     # Garantir que a coluna ultima_mensagem_vista existe em participantes_conversa
@@ -163,14 +163,14 @@ class Database:
                         ALTER TABLE participantes_conversa 
                         ADD COLUMN IF NOT EXISTS ultima_mensagem_vista INTEGER DEFAULT 0
                     ''')
-                    print("✅ Coluna 'ultima_mensagem_vista' em participantes_conversa verificada")
+                    print(" Coluna 'ultima_mensagem_vista' em participantes_conversa verificada")
                 except Exception as e:
-                    print(f"⚠️ Aviso na coluna ultima_mensagem_vista: {e}")
+                    print(f" Aviso na coluna ultima_mensagem_vista: {e}")
 
-            print("🎉 Todas as tabelas foram criadas/verificadas com sucesso!")
+            print(" Todas as tabelas foram criadas/verificadas com sucesso!")
             
         except Exception as e:
-            print(f"❌ Erro fatal ao inicializar banco: {e}")
+            print(f" Erro fatal ao inicializar banco: {e}")
             raise
 
     def test_connection(self):
@@ -179,21 +179,21 @@ class Database:
             with self.get_cursor() as cur:
                 cur.execute("SELECT version();")
                 version = cur.fetchone()
-                print(f"✅ Conectado ao PostgreSQL: {version[0]}")
+                print(f" Conectado ao PostgreSQL: {version[0]}")
                 return True
         except Exception as e:
-            print(f"❌ Falha na conexão: {e}")
+            print(f" Falha na conexão: {e}")
             return False
 
 # SCRIPT DE VERIFICAÇÃO RÁPIDA
 if __name__ == '__main__':
     db = Database()
     if db.test_connection():
-        print("✅ Conexão com banco OK!")
+        print(" Conexão com banco OK!")
         try:
             db.init_db()
-            print("🎉 Banco inicializado com sucesso!")
+            print(" Banco inicializado com sucesso!")
         except Exception as e:
-            print(f"❌ Erro na inicialização: {e}")
+            print(f" Erro na inicialização: {e}")
     else:
-        print("❌ Problemas na conexão com o banco")
+        print(" Problemas na conexão com o banco")

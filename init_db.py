@@ -1,4 +1,4 @@
-# init_db.py - VERSÃO CORRIGIDA
+# init_db.py
 import sys
 import os
 
@@ -11,8 +11,8 @@ def main():
     try:
         db = Database()
         db.init_db()
-        print("✅ Banco de dados inicializado com sucesso!")
-        print("📊 Tabelas criadas:")
+        print(" Banco de dados inicializado com sucesso!")
+        print(" Tabelas criadas:")
         print("   - usuarios")
         print("   - mensagens") 
         print("   - sessoes")
@@ -22,8 +22,8 @@ def main():
         print("   - participantes_conversa")
         
     except Exception as e:
-        print(f"❌ Erro ao inicializar banco: {e}")
-        print("\n🔧 Solução de problemas:")
+        print(f" Erro ao inicializar banco: {e}")
+        print("\n Solução de problemas:")
         print("1. Verifique se o PostgreSQL está rodando")
         print("2. Confirme as credenciais no arquivo .env")
         print("3. Certifique-se que o usuário chat_user existe")

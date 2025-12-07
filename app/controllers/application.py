@@ -58,7 +58,7 @@ class Application():
                 response.status = 400
                 return json.dumps({'error': 'Nome de usuário deve ter pelo menos 3 caracteres'})
 
-            # ✅ VALIDAÇÃO DE SENHA NO BACKEND TAMBÉM
+            # VALIDAÇÃO DE SENHA NO BACKEND
             if len(password) < 8:
                 response.status = 400
                 return json.dumps({'error': 'Senha deve ter pelo menos 8 caracteres'})
@@ -148,7 +148,7 @@ class Application():
                 response.status = 404
                 return json.dumps({'error': 'Usuário não encontrado'})
 
-            db = Database()  # ← AGORA ESTÁ DEFINIDO!
+            db = Database()  
             with db.get_cursor() as cur:
                 # Verificar se já existe pedido pendente
                 cur.execute('''
@@ -184,7 +184,7 @@ class Application():
             })
 
         except Exception as e:
-            print(f"❌ Erro ao enviar pedido de amizade: {e}")
+            print(f" Erro ao enviar pedido de amizade: {e}")
             response.status = 500
             return json.dumps({'error': f'Erro interno: {str(e)}'})
 
@@ -196,7 +196,7 @@ class Application():
             return json.dumps({'error': 'Não autenticado'})
 
         try:
-            print(f"🔍 [BACKEND] Buscando amigos para: {usuario.username} (ID: {usuario.id})")
+            print(f" [BACKEND] Buscando amigos para: {usuario.username} (ID: {usuario.id})")
             
             db = Database()
             with db.get_cursor() as cur:
@@ -214,30 +214,30 @@ class Application():
                 
                 friends = []
                 rows = cur.fetchall()
-                print(f"📊 [BACKEND] Amigos encontrados no banco: {len(rows)}")
+                print(f" [BACKEND] Amigos encontrados no banco: {len(rows)}")
                 
                 for row in rows:
-                    # ✅ GARANTIR que todos os campos necessários existem
+                    # GARANTIR que todos os campos necessários existem
                     friend_data = {
                         'id': row['id'],
                         'username': row['username'] or 'Usuário Desconhecido',  # Fallback se for NULL
                         'online': bool(row['is_online'])  # Garantir que é booleano
                     }
-                    print(f"👥 [BACKEND] Amigo: {friend_data['username']} (ID: {friend_data['id']}, Online: {friend_data['online']})")
+                    print(f" [BACKEND] Amigo: {friend_data['username']} (ID: {friend_data['id']}, Online: {friend_data['online']})")
                     friends.append(friend_data)
                 
-                print(f"✅ [BACKEND] Retornando {len(friends)} amigos")
+                print(f" [BACKEND] Retornando {len(friends)} amigos")
                 
-                # ✅ SEMPRE retornar no formato correto
+                # SEMPRE retornar no formato correto
                 return json.dumps({
                     'friends': friends  # Garantir que é um array, mesmo que vazio
                 })
 
         except Exception as e:
-            print(f"❌ [BACKEND] Erro ao buscar amigos: {e}")
+            print(f" [BACKEND] Erro ao buscar amigos: {e}")
             import traceback
             traceback.print_exc()
-            # ✅ Retornar array vazio em caso de erro, não undefined
+            #Retornar array vazio em caso de erro, não undefined
             return json.dumps({'friends': []})
 
     def get_friend_requests(self):
@@ -302,7 +302,6 @@ class Application():
                     response.status = 404
                     return json.dumps({'error': 'Pedido não encontrado'})
 
-                # ✅ AGORA COM updated_at (que você adicionou)
                 cur.execute('''
                     UPDATE pedidos_amizade 
                     SET status = 'accepted', updated_at = CURRENT_TIMESTAMP
@@ -321,7 +320,7 @@ class Application():
             })
 
         except Exception as e:
-            print(f"❌ Erro ao aceitar pedido de amizade: {e}")
+            print(f" Erro ao aceitar pedido de amizade: {e}")
             response.status = 500
             return json.dumps({'error': f'Erro interno: {str(e)}'})
 
@@ -351,7 +350,6 @@ class Application():
                     response.status = 404
                     return json.dumps({'error': 'Pedido não encontrado'})
 
-                # ✅ AGORA COM updated_at (que você adicionou)
                 cur.execute('''
                     UPDATE pedidos_amizade 
                     SET status = 'rejected', updated_at = CURRENT_TIMESTAMP
@@ -364,7 +362,7 @@ class Application():
             })
 
         except Exception as e:
-            print(f"❌ Erro ao rejeitar pedido de amizade: {e}")
+            print(f" Erro ao rejeitar pedido de amizade: {e}")
             response.status = 500
             return json.dumps({'error': f'Erro interno: {str(e)}'})
 
@@ -380,8 +378,8 @@ class Application():
             friend_id = data.get('friend_id')
             friend_username = data.get('friend_username')
 
-            print(f"🗑️ [BACKEND] Removendo amigo: ID {friend_id}, Username {friend_username}")
-            print(f"👤 [BACKEND] Usuário autenticado: {usuario.username} (ID: {usuario.id})")
+            print(f" [BACKEND] Removendo amigo: ID {friend_id}, Username {friend_username}")
+            print(f" [BACKEND] Usuário autenticado: {usuario.username} (ID: {usuario.id})")
 
             if not friend_id:
                 response.status = 400
@@ -389,7 +387,7 @@ class Application():
 
             db = Database()
             with db.get_cursor() as cur:
-                # ✅ Verificar se a amizade existe
+                #  Verificar se a amizade existe
                 cur.execute('''
                     SELECT id FROM amizades 
                     WHERE (usuario_id1 = %s AND usuario_id2 = %s) 
@@ -397,13 +395,13 @@ class Application():
                 ''', (usuario.id, friend_id, friend_id, usuario.id))
                 
                 amizade = cur.fetchone()
-                print(f"🔍 [BACKEND] Amizade encontrada: {amizade}")
+                print(f" [BACKEND] Amizade encontrada: {amizade}")
 
                 if not amizade:
                     response.status = 404
                     return json.dumps({'error': 'Amizade não encontrada'})
 
-                # ✅ Remover amizade
+                #  Remover amizade
                 cur.execute('''
                     DELETE FROM amizades 
                     WHERE (usuario_id1 = %s AND usuario_id2 = %s) 
@@ -411,9 +409,9 @@ class Application():
                 ''', (usuario.id, friend_id, friend_id, usuario.id))
                 
                 linhas_afetadas = cur.rowcount
-                print(f"✅ [BACKEND] Amizade removida. Linhas afetadas: {linhas_afetadas}")
+                print(f" [BACKEND] Amizade removida. Linhas afetadas: {linhas_afetadas}")
 
-                # ✅ Também remover qualquer pedido relacionado
+                # remover qualquer pedido relacionado
                 cur.execute('''
                     DELETE FROM pedidos_amizade 
                     WHERE ((de_usuario_id = %s AND para_usuario_id = %s) 
@@ -426,7 +424,7 @@ class Application():
             })
 
         except Exception as e:
-            print(f"❌ [BACKEND] Erro ao remover amigo: {e}")
+            print(f" [BACKEND] Erro ao remover amigo: {e}")
             import traceback
             traceback.print_exc()
             response.status = 500
@@ -466,7 +464,7 @@ class Application():
                 return json.dumps({'users': users})
 
         except Exception as e:
-            print(f"❌ Erro na busca de usuários: {e}")
+            print(f" Erro na busca de usuários: {e}")
             response.status = 500
             return json.dumps({'error': f'Erro interno: {str(e)}'})
 
@@ -518,11 +516,11 @@ class Application():
             audio_duration = data.get('audio_duration')
             chat_id = data.get('chat_id', 'general')
             chat_type = data.get('chat_type', 'group')
-            conversa_id = data.get('conversa_id')  # ✅ NOVO: Receber conversa_id
+            conversa_id = data.get('conversa_id') 
 
-            print(f"📨 [SEND_MESSAGE] Enviando mensagem: usuario_id={usuario.id}, chat_id={chat_id}, conversa_id={conversa_id}")
+            print(f" [SEND_MESSAGE] Enviando mensagem: usuario_id={usuario.id}, chat_id={chat_id}, conversa_id={conversa_id}")
 
-            # ✅ PROCESSAR MENSAGEM (código existente)
+            # PROCESSAR MENSAGEM
             kwargs = {
                 'chat_id': chat_id,
                 'chat_type': chat_type,
@@ -556,7 +554,7 @@ class Application():
                 msg = self.chat.adicionar_mensagem(usuario.id, content, 'texto', **kwargs)
 
             if msg:
-                # ✅ ATUALIZAR ÚLTIMA MENSAGEM NA CONVERSA
+                # ATUALIZAR ÚLTIMA MENSAGEM NA CONVERSA
                 self._atualizar_ultima_mensagem_conversa(msg, conversa_id)
                 
                 usuario.atualizar_online_status(True)
@@ -570,13 +568,13 @@ class Application():
             return json.dumps({'error': str(e)})
 
     def _atualizar_ultima_mensagem_conversa(self, mensagem, conversa_id):
-        """Atualiza a última mensagem da conversa - VERSÃO CORRIGIDA"""
+        """Atualiza a última mensagem da conversa"""
         if not conversa_id:
-            print("⚠️ [ULTIMA_MENSAGEM] conversa_id não fornecido - pulando atualização")
+            print(" [ULTIMA_MENSAGEM] conversa_id não fornecido - pulando atualização")
             return
             
         try:
-            print(f"🔄 [ULTIMA_MENSAGEM] Atualizando conversa {conversa_id} com nova mensagem")
+            print(f" [ULTIMA_MENSAGEM] Atualizando conversa {conversa_id} com nova mensagem")
             
             from app.models.conversa import Conversa
             conversa = Conversa.buscar_por_id(conversa_id)
@@ -587,12 +585,12 @@ class Application():
                 
                 # Atualizar no banco
                 conversa.atualizar_ultima_mensagem(preview)
-                print(f"✅ [ULTIMA_MENSAGEM] Conversa {conversa_id} atualizada: '{preview}'")
+                print(f" [ULTIMA_MENSAGEM] Conversa {conversa_id} atualizada: '{preview}'")
             else:
-                print(f"❌ [ULTIMA_MENSAGEM] Conversa {conversa_id} não encontrada")
+                print(f" [ULTIMA_MENSAGEM] Conversa {conversa_id} não encontrada")
                 
         except Exception as e:
-            print(f"❌ [ULTIMA_MENSAGEM] Erro ao atualizar conversa {conversa_id}: {e}")
+            print(f" [ULTIMA_MENSAGEM] Erro ao atualizar conversa {conversa_id}: {e}")
             import traceback
             traceback.print_exc()
 
@@ -620,14 +618,13 @@ class Application():
         since = request.query.get('since', '').strip()
         chat_id = request.query.get('chat', 'general')
         chat_type = request.query.get('type', 'group')
-        conversa_id = request.query.get('conversa_id')  # ✅ NOVO PARÂMETRO
+        conversa_id = request.query.get('conversa_id') 
         
-        # ✅ USAR O NOVO MÉTODO UNIFICADO
         data = self.chat.get_data_desde(since, chat_id, conversa_id)
         return json.dumps(data)
 
     def edit_message(self):
-        """UPDATE - Editar uma mensagem existente"""
+        """Editar uma mensagem existente"""
         usuario = self.get_usuario_autenticado()
         if not usuario:
             response.status = 401
@@ -753,7 +750,7 @@ class Application():
         })
         
     def get_conversas(self):
-        """Obter lista de conversas do usuário - VERSÃO COM LOGS DETALHADOS"""
+        """Obter lista de conversas do usuário"""
         usuario = self.get_usuario_autenticado()
         if not usuario:
             response.status = 401
@@ -765,7 +762,7 @@ class Application():
             from app.models.conversa import Conversa
             conversas = Conversa.buscar_por_usuario(usuario.id)
             
-            print(f"✅ [API CONVERSAS] {len(conversas)} conversas encontradas no modelo")
+            print(f" [API CONVERSAS] {len(conversas)} conversas encontradas no modelo")
 
             conversas_data = []
             for conversa in conversas:
@@ -785,20 +782,20 @@ class Application():
                     'ultima_mensagem_em': conversa.ultima_mensagem_em.isoformat() if conversa.ultima_mensagem_em else None
                 }
                 
-                print(f"📋 [API CONVERSAS] Adicionando: ID={conversa.id}, Nome='{nome_exibicao}'")
+                print(f" [API CONVERSAS] Adicionando: ID={conversa.id}, Nome='{nome_exibicao}'")
                 conversas_data.append(conversa_data)
 
-            print(f"🎯 [API CONVERSAS] Retornando {len(conversas_data)} conversas para o frontend")
+            print(f" [API CONVERSAS] Retornando {len(conversas_data)} conversas para o frontend")
             return json.dumps({'conversas': conversas_data})
 
         except Exception as e:
-            print(f"❌ [API CONVERSAS] Erro ao buscar conversas: {e}")
+            print(f" [API CONVERSAS] Erro ao buscar conversas: {e}")
             import traceback
             traceback.print_exc()
             return json.dumps({'conversas': []})
 
     def user_list(self):
-        """Retorna lista completa de usuários com IDs - VERSÃO CORRIGIDA"""
+        """Retorna lista completa de usuários com IDs"""
         usuario = self.get_usuario_autenticado()
         if not usuario:
             response.status = 401
@@ -829,7 +826,7 @@ class Application():
                 return json.dumps({'users': users_data})
                 
         except Exception as e:
-            print(f"❌ Erro ao buscar lista de usuários: {e}")
+            print(f" Erro ao buscar lista de usuários: {e}")
             return json.dumps({'users': []})
         
     def delete_account(self):
@@ -850,17 +847,17 @@ class Application():
 
             db = Database()
             with db.get_cursor() as cur:
-                print(f"🗑️ Iniciando exclusão da conta do usuário: {usuario.username} (ID: {usuario.id})")
+                print(f" Iniciando exclusão da conta do usuário: {usuario.username} (ID: {usuario.id})")
                 
                 # 1. Primeiro, excluir todas as mensagens do usuário
                 cur.execute('DELETE FROM mensagens WHERE usuario_id = %s', (usuario.id,))
                 mensagens_excluidas = cur.rowcount
-                print(f"✅ Mensagens excluídas: {mensagens_excluidas}")
+                print(f" Mensagens excluídas: {mensagens_excluidas}")
                 
                 # 2. Excluir sessões do usuário
                 cur.execute('DELETE FROM sessoes WHERE usuario_id = %s', (usuario.id,))
                 sessoes_excluidas = cur.rowcount
-                print(f"✅ Sessões excluídas: {sessoes_excluidas}")
+                print(f" Sessões excluídas: {sessoes_excluidas}")
                 
                 # 3. Excluir pedidos de amizade relacionados
                 cur.execute('''
@@ -868,7 +865,7 @@ class Application():
                     WHERE de_usuario_id = %s OR para_usuario_id = %s
                 ''', (usuario.id, usuario.id))
                 pedidos_excluidos = cur.rowcount
-                print(f"✅ Pedidos de amizade excluídos: {pedidos_excluidos}")
+                print(f" Pedidos de amizade excluídos: {pedidos_excluidos}")
                 
                 # 4. Excluir amizades
                 cur.execute('''
@@ -876,12 +873,12 @@ class Application():
                     WHERE usuario_id1 = %s OR usuario_id2 = %s
                 ''', (usuario.id, usuario.id))
                 amizades_excluidas = cur.rowcount
-                print(f"✅ Amizades excluídas: {amizades_excluidas}")
+                print(f" Amizades excluídas: {amizades_excluidas}")
                 
                 # 5. Excluir participação em conversas
                 cur.execute('DELETE FROM participantes_conversa WHERE usuario_id = %s', (usuario.id,))
                 participantes_excluidos = cur.rowcount
-                print(f"✅ Participações em conversas excluídas: {participantes_excluidos}")
+                print(f" Participações em conversas excluídas: {participantes_excluidos}")
                 
                 # 6. Excluir conversas criadas pelo usuário (se for o criador)
                 cur.execute('''
@@ -889,14 +886,14 @@ class Application():
                     WHERE criado_por = %s AND tipo = 'group'
                 ''', (usuario.id,))
                 conversas_excluidas = cur.rowcount
-                print(f"✅ Conversas/grupos excluídos: {conversas_excluidas}")
+                print(f" Conversas/grupos excluídos: {conversas_excluidas}")
                 
-                # 7. FINALMENTE: Excluir o usuário
+                # 7. Excluir o usuário
                 cur.execute('DELETE FROM usuarios WHERE id = %s', (usuario.id,))
                 usuario_excluido = cur.rowcount
                 
                 if usuario_excluido == 1:
-                    print(f"🎉 Conta do usuário {usuario.username} excluída com sucesso!")
+                    print(f" Conta do usuário {usuario.username} excluída com sucesso!")
                     
                     # Limpar cookie de sessão
                     response.delete_cookie('session_token')
@@ -917,21 +914,21 @@ class Application():
                     return json.dumps({'error': 'Erro ao excluir conta do usuário'})
 
         except Exception as e:
-            print(f"❌ Erro crítico ao excluir conta: {e}")
+            print(f" Erro crítico ao excluir conta: {e}")
             response.status = 500
             return json.dumps({'error': f'Erro interno ao excluir conta: {str(e)}'})
       
     def criar_grupo(self):
-        """Criar um novo grupo - VERSÃO CORRIGIDA COM TRATAMENTO DE ERRO"""
+        """Criar um novo grupo"""
         usuario = self.get_usuario_autenticado()
         if not usuario:
             response.status = 401
             return json.dumps({'error': 'Não autenticado'})
 
         try:
-            # ✅ VERIFICAR SE request.json É NONE
+            # VERIFICAR SE request.json É NONE
             if request.json is None:
-                print("❌ [CRIAR-GRUPO] request.json é None - corpo da requisição vazio ou inválido")
+                print(" [CRIAR-GRUPO] request.json é None - corpo da requisição vazio ou inválido")
                 
                 # Tentar ler o corpo manualmente
                 try:
@@ -943,18 +940,18 @@ class Application():
                         response.status = 400
                         return json.dumps({'error': 'Corpo da requisição vazio'})
                 except Exception as e:
-                    print(f"❌ [CRIAR-GRUPO] Erro ao parsear corpo: {e}")
+                    print(f" [CRIAR-GRUPO] Erro ao parsear corpo: {e}")
                     response.status = 400
                     return json.dumps({'error': 'Formato JSON inválido'})
             else:
                 data = request.json
 
-            print(f"📦 [CRIAR-GRUPO] Dados recebidos: {data}")
+            print(f" [CRIAR-GRUPO] Dados recebidos: {data}")
 
             nome_grupo = data.get('nome', '').strip()
             participantes = data.get('participantes', [])  # Lista de IDs
 
-            print(f"🎯 [CRIAR-GRUPO] Processando: nome='{nome_grupo}', participantes={participantes}")
+            print(f" [CRIAR-GRUPO] Processando: nome='{nome_grupo}', participantes={participantes}")
 
             if not nome_grupo:
                 response.status = 400
@@ -972,7 +969,7 @@ class Application():
                 except (ValueError, TypeError):
                     print(f"⚠️ [CRIAR-GRUPO] ID de participante inválido ignorado: {p}")
 
-            print(f"🔢 [CRIAR-GRUPO] IDs convertidos: {participantes_ids}")
+            print(f" [CRIAR-GRUPO] IDs convertidos: {participantes_ids}")
 
             if not participantes_ids:
                 response.status = 400
@@ -982,7 +979,7 @@ class Application():
             conversa = Conversa.criar_grupo(nome_grupo, usuario.id, participantes_ids)
 
             if conversa:
-                print(f"✅ [CRIAR-GRUPO] Grupo criado com sucesso: {conversa.id}")
+                print(f" [CRIAR-GRUPO] Grupo criado com sucesso: {conversa.id}")
                 return json.dumps({
                     'success': True,
                     'conversa': {
@@ -993,12 +990,12 @@ class Application():
                     'message': f'Grupo "{nome_grupo}" criado com sucesso!'
                 })
             else:
-                print("❌ [CRIAR-GRUPO] Falha ao criar grupo no modelo")
+                print(" [CRIAR-GRUPO] Falha ao criar grupo no modelo")
                 response.status = 500
                 return json.dumps({'error': 'Falha ao criar grupo'})
 
         except Exception as e:
-            print(f"💥 [CRIAR-GRUPO] Erro inesperado: {e}")
+            print(f" [CRIAR-GRUPO] Erro inesperado: {e}")
             import traceback
             traceback.print_exc()
             response.status = 500
@@ -1006,18 +1003,18 @@ class Application():
 
     def debug_request(self):
         """Método temporário para debug da requisição"""
-        print("🔍 [DEBUG] Headers da requisição:")
+        print(" [DEBUG] Headers da requisição:")
         for key, value in request.headers.items():
             print(f"   {key}: {value}")
         
-        print("🔍 [DEBUG] request.json:", request.json)
+        print(" [DEBUG] request.json:", request.json)
         
         try:
             body = request.body.read().decode('utf-8')
-            print("🔍 [DEBUG] Corpo bruto:", body)
+            print(" [DEBUG] Corpo bruto:", body)
             request.body.seek(0)  # Reset para poder ler novamente
         except Exception as e:
-            print("🔍 [DEBUG] Erro ao ler corpo:", e)
+            print(" [DEBUG] Erro ao ler corpo:", e)
         
         return json.dumps({'debug': 'ok'})
 
@@ -1072,8 +1069,8 @@ class Application():
             data = request.json
             grupo_id = data.get('grupo_id')
             
-            print(f"🗑️ [EXCLUIR-GRUPO] Iniciando exclusão do grupo: {grupo_id}")
-            print(f"👤 [EXCLUIR-GRUPO] Usuário solicitante: {usuario.username} (ID: {usuario.id})")
+            print(f" [EXCLUIR-GRUPO] Iniciando exclusão do grupo: {grupo_id}")
+            print(f" [EXCLUIR-GRUPO] Usuário solicitante: {usuario.username} (ID: {usuario.id})")
 
             if not grupo_id:
                 response.status = 400
@@ -1101,7 +1098,7 @@ class Application():
             resultado = Conversa.excluir_grupo(grupo_id, usuario.id)
             
             if resultado:
-                print(f"✅ [EXCLUIR-GRUPO] Grupo {grupo_id} excluído com sucesso")
+                print(f" [EXCLUIR-GRUPO] Grupo {grupo_id} excluído com sucesso")
                 return json.dumps({
                     'success': True,
                     'message': f'Grupo "{conversa.nome}" foi excluído permanentemente'
@@ -1111,7 +1108,7 @@ class Application():
                 return json.dumps({'error': 'Erro ao excluir grupo'})
 
         except Exception as e:
-            print(f"💥 [EXCLUIR-GRUPO] Erro inesperado: {e}")
+            print(f" [EXCLUIR-GRUPO] Erro inesperado: {e}")
             import traceback
             traceback.print_exc()
             response.status = 500

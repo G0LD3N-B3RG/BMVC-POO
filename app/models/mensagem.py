@@ -1,4 +1,4 @@
-# app/models/mensagem.py - VERSÃO CORRIGIDA
+# app/models/mensagem.py
 from datetime import datetime, timezone
 from app.models.database import Database
 
@@ -28,22 +28,22 @@ class Mensagem:
 
     @classmethod
     def criar(cls, conteudo, usuario_id, tipo='texto', **kwargs):
-        """Cria uma nova mensagem - VERSÃO 100% CORRIGIDA"""
+        """Cria uma nova mensagem"""
         db = Database()
         with db.get_cursor() as cur:
             # EXTRAIR TODOS OS PARÂMETROS CORRETAMENTE
             image_filename = kwargs.get('image_filename')
             audio_filename = kwargs.get('audio_filename')
             audio_duration = kwargs.get('audio_duration')
-            conversa_id = kwargs.get('conversa_id')  # ✅ AGORA ESTÁ SENDO USADO
+            conversa_id = kwargs.get('conversa_id')  
             chat_id = kwargs.get('chat_id', 'general')
             chat_type = kwargs.get('chat_type', 'group')
 
-            print(f"🎯 [MENSAGEM-CRIAR] Criando mensagem:")
-            print(f"   📝 Conteúdo: '{conteudo}'")
-            print(f"   👤 Usuário: {usuario_id}")
-            print(f"   💬 Conversa: {conversa_id}")
-            print(f"   🆔 Chat: {chat_id}")
+            print(f" [MENSAGEM-CRIAR] Criando mensagem:")
+            print(f"    Conteúdo: '{conteudo}'")
+            print(f"    Usuário: {usuario_id}")
+            print(f"    Conversa: {conversa_id}")
+            print(f"    Chat: {chat_id}")
 
             # INCLUIR conversa_id
             cur.execute('''
@@ -55,12 +55,12 @@ class Mensagem:
             ''', (
                 usuario_id, conteudo, tipo, 
                 image_filename, audio_filename, audio_duration,
-                conversa_id, chat_id, chat_type  # ✅ conversa_id INCLUÍDO
+                conversa_id, chat_id, chat_type  
             ))
             
             result = cur.fetchone()
             
-            print(f"✅ [MENSAGEM-CRIAR] Mensagem criada: ID {result['id']}, Conversa: {conversa_id}")
+            print(f" [MENSAGEM-CRIAR] Mensagem criada: ID {result['id']}, Conversa: {conversa_id}")
 
             # ATUALIZAR ÚLTIMA MENSAGEM DA CONVERSA (se tiver conversa_id)
             if conversa_id:
@@ -78,9 +78,9 @@ class Mensagem:
                             preview = conteudo[:30] + '...'
                         
                         conversa.atualizar_ultima_mensagem(preview)
-                        print(f"✅ [MENSAGEM-CRIAR] Preview atualizado: '{preview}'")
+                        print(f" [MENSAGEM-CRIAR] Preview atualizado: '{preview}'")
                 except Exception as e:
-                    print(f"⚠️ [MENSAGEM-CRIAR] Erro ao atualizar preview: {e}")
+                    print(f" [MENSAGEM-CRIAR] Erro ao atualizar preview: {e}")
             
             # RETORNAR INSTÂNCIA
             return cls(
